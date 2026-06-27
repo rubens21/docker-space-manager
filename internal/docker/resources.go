@@ -113,6 +113,9 @@ func (c *Client) ListImages(ctx context.Context, cfg *config.Config) ([]Image, e
 	var images []Image
 	for _, summary := range summaries {
 		if len(summary.RepoTags) == 0 {
+			if !cfg.IncludeDanglingImages {
+				continue
+			}
 			img := Image{
 				ID:         shortID(summary.ID),
 				Repository: "<none>",
@@ -120,7 +123,7 @@ func (c *Client) ListImages(ctx context.Context, cfg *config.Config) ([]Image, e
 				Size:       summary.Size,
 				Created:    time.Unix(summary.Created, 0),
 			}
-			if !cfg.IsImageWhitelisted(img.Repository, img.Tag) {
+			if !cfg.IsImageWhitelisted(img.Repository, img.Tag) && !cfg.IsImageIDWhitelisted(img.ID) {
 				images = append(images, img)
 			}
 			continue

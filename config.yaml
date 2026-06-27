@@ -11,6 +11,21 @@ whitelist:
         - timescale/timescaledb-ha
         - chromadb
         - ollama
+        - bumblegrid-kustomize:latest
+        - alpine:3.21
+        - redis:8.4.0-bookworm
+        - postgres:17.7
+        - rabbitmq:3-management
+        - emqx/emqx:5.7.0
+        - redis:6.0
     containers: []
-    volumes: []
-    networks: []
+    volumes:
+        - monorepo_dbdata
+        - tracker-api_dbdata
+        - 1ed333c262870ca4668b52775e376344dc8f0229a9473e0b2af11e8ed9335500
+        - 5c1f06bdcf6d91aead35f7aa5316b55f7b6cde0fb8a18c959ff4c8ac33e97787
+        - doorway_lugo_db_data
+    networks:
+        - monorepo_default
+        - tracker-api_default
+include_dangling_images: false

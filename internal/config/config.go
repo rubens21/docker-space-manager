@@ -15,6 +15,9 @@ const (
 
 type Config struct {
 	Whitelist Whitelist `yaml:"whitelist"`
+
+	// IncludeDanglingImages lists untagged <none>:<none> images in the review UI.
+	IncludeDanglingImages bool `yaml:"include_dangling_images"`
 }
 
 type Whitelist struct {
@@ -139,6 +142,16 @@ func (c *Config) IsImageWhitelisted(repository, tag string) bool {
 	return false
 }
 
+// IsImageIDWhitelisted reports whether a dangling image ID is whitelisted.
+func (c *Config) IsImageIDWhitelisted(id string) bool {
+	for _, entry := range c.Whitelist.Images {
+		if matchesImageID(id, entry) {
+			return true
+		}
+	}
+	return false
+}
+
 func (c *Config) IsContainerWhitelisted(name string) bool {
 	return containsExact(c.Whitelist.Containers, name)
 }
@@ -193,6 +206,18 @@ func matchesImageEntry(imageRef, repository, entry string) bool {
 		return imageRef == entry
 	}
 	return strings.HasPrefix(repository, entry)
+}
+
+func matchesImageID(id, entry string) bool {
+	if id == "" || entry == "" {
+		return false
+	}
+	if strings.Contains(entry, ":") {
+		return false
+	}
+	id = strings.TrimPrefix(id, "sha256:")
+	entry = strings.TrimPrefix(entry, "sha256:")
+	return id == entry || strings.HasPrefix(entry, id) || strings.HasPrefix(id, entry)
 }
 
 func containsExact(items []string, value string) bool {

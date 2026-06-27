@@ -1,3 +1,6 @@
+# Set to true to review and delete untagged <none>:<none> images.
+include_dangling_images: false
+
 whitelist:
   images:
     - "891377035081.dkr.ecr.us-east-1.amazonaws.com/doorway"

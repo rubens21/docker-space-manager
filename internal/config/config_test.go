@@ -82,6 +82,13 @@ func TestMatchesImageEntry(t *testing.T) {
 	}
 }
 
+func TestDefaultConfigExcludesDanglingImages(t *testing.T) {
+	cfg := DefaultConfig()
+	if cfg.IncludeDanglingImages {
+		t.Fatal("expected dangling images to be excluded by default")
+	}
+}
+
 func TestConfigIsImageWhitelisted(t *testing.T) {
 	cfg := DefaultConfig()
 
@@ -121,6 +128,51 @@ func TestExactNameMatching(t *testing.T) {
 	}
 }
 
+func TestIsImageIDWhitelisted(t *testing.T) {
+	cfg := &Config{
+		Whitelist: Whitelist{
+			Images: []string{"abcdef123456"},
+		},
+	}
+
+	if !cfg.IsImageIDWhitelisted("abcdef123456") {
+		t.Fatal("expected exact ID match")
+	}
+	if !cfg.IsImageIDWhitelisted("abcdef") {
+		t.Fatal("expected short ID prefix match")
+	}
+	if cfg.IsImageIDWhitelisted("fedcba") {
+		t.Fatal("expected no match for unrelated ID")
+	}
+}
+
+func TestAddWhitelistedDedup(t *testing.T) {
+	cfg := DefaultConfig()
+	initialImages := len(cfg.Whitelist.Images)
+
+	cfg.AddWhitelistedImage("redis:7")
+	cfg.AddWhitelistedImage("redis:7")
+	cfg.AddWhitelistedContainer("web")
+	cfg.AddWhitelistedContainer("web")
+	cfg.AddWhitelistedVolume("data")
+	cfg.AddWhitelistedVolume("data")
+	cfg.AddWhitelistedNetwork("app_default")
+	cfg.AddWhitelistedNetwork("app_default")
+
+	if len(cfg.Whitelist.Images) != initialImages+1 {
+		t.Fatalf("images len = %d, want %d", len(cfg.Whitelist.Images), initialImages+1)
+	}
+	if len(cfg.Whitelist.Containers) != 1 {
+		t.Fatalf("containers len = %d, want 1", len(cfg.Whitelist.Containers))
+	}
+	if len(cfg.Whitelist.Volumes) != 1 {
+		t.Fatalf("volumes len = %d, want 1", len(cfg.Whitelist.Volumes))
+	}
+	if len(cfg.Whitelist.Networks) != 1 {
+		t.Fatalf("networks len = %d, want 1", len(cfg.Whitelist.Networks))
+	}
+}
+
 func TestLoadOrCreate(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "config.yaml")
@@ -151,6 +203,7 @@ func TestSaveAndLoad(t *testing.T) {
 
 	cfg := DefaultConfig()
 	cfg.Whitelist.Containers = append(cfg.Whitelist.Containers, "web")
+	cfg.IncludeDanglingImages = true
 
 	if err := Save(path, cfg); err != nil {
 		t.Fatalf("Save: %v", err)
@@ -163,6 +216,9 @@ func TestSaveAndLoad(t *testing.T) {
 
 	if !loaded.IsContainerWhitelisted("web") {
 		t.Fatal("expected saved container whitelist entry")
+	}
+	if !loaded.IncludeDanglingImages {
+		t.Fatal("expected include_dangling_images to persist as true")
 	}
 }
 
