@@ -1,0 +1,16 @@
+whitelist:
+  images:
+    - "891377035081.dkr.ecr.us-east-1.amazonaws.com/doorway"
+    - "165558572577.dkr.ecr.us-east-1.amazonaws.com/portal"
+    - "891377035081.dkr.ecr.us-east-1.amazonaws.com/eyes"
+    - "lugobots/vs-code-for-lugo"
+    - "grpc_builder"
+    - "studio"
+    - "tradetopia-web"
+    - "mauve8kustomize"
+    - "timescale/timescaledb-ha"
+    - "chromadb"
+    - "ollama"
+  containers: []
+  volumes: []
+  networks: []
