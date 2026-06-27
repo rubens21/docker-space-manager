@@ -55,6 +55,7 @@ type Volume struct {
 	Mountpoint string
 	Created    time.Time
 	Labels     map[string]string
+	Context    VolumeContext
 }
 
 // Network is a Docker network candidate for review.
@@ -197,6 +198,10 @@ func (c *Client) ListVolumes(ctx context.Context, cfg *config.Config) ([]Volume,
 			Created:    created,
 			Labels:     v.Labels,
 		})
+	}
+
+	if err := c.enrichVolumes(ctx, volumes); err != nil {
+		return nil, err
 	}
 
 	return volumes, nil
